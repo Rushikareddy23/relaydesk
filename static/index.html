@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RelayDesk — Support triage</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="brand"><span class="mark" aria-hidden="true">R</span> RelayDesk</div><span class="badge" id="mode">Local demo</span></header>
+<main>
+  <div class="intro">
+    <div><h1>Support triage</h1><p>Route integration tickets with runbook evidence and a human decision. <span id="storage-note">Cases are saved in a local SQLite database.</span></p></div>
+    <div class="actions"><button type="button" class="secondary" id="seed">Load demo queue</button><button type="button" class="secondary" id="reset" hidden>Reset demo</button></div>
+  </div>
+  <div class="stats" aria-live="polite">
+    <div class="stat"><b id="s-open">0</b><span>Open cases</span></div>
+    <div class="stat"><b id="s-p1">0</b><span>Open P1 (urgent)</span></div>
+    <div class="stat"><b id="s-routed">–</b><span>Routed to a runbook</span></div>
+    <div class="stat"><b id="s-done">0</b><span>Decided</span></div>
+  </div>
+  <div class="workspace">
+    <aside class="panel">
+      <h2>New ticket</h2>
+      <form id="intake">
+        <label for="sample">Try a synthetic case</label>
+        <select id="sample">
+          <option value="">Choose an example</option>
+          <option value="duplicate">Duplicate webhook</option>
+          <option value="quota">API throttling</option>
+          <option value="outage">Production outage (urgent)</option>
+          <option value="unclear">Missing diagnostic details</option>
+          <option value="mixed">Conflicting signals</option>
+        </select>
+        <label for="ticket">Ticket details</label>
+        <textarea id="ticket" minlength="10" maxlength="2400" rows="7" placeholder="What happened? Include status codes or affected systems." required aria-describedby="ticket-hint"></textarea>
+        <div class="hint" id="ticket-hint"><span>Ctrl + Enter to analyze</span><span id="count">0 / 2,400</span></div>
+        <label id="model-option" hidden><input type="checkbox" id="model"> Send this ticket to OpenAI for routing</label>
+        <button type="submit">Analyze ticket</button>
+      </form>
+      <section class="queue">
+        <div class="queue-head"><h2>Cases</h2><button type="button" class="link" id="export">Copy decision log</button></div>
+        <div class="filters" role="group" aria-label="Filter cases by status"></div>
+        <input type="search" id="search" placeholder="Search tickets" aria-label="Search tickets">
+        <div id="cases"></div>
+      </section>
+    </aside>
+    <section class="panel detail" aria-label="Case review">
+      <div id="detail"><h2>Case review</h2><p>Analyze a ticket, load the demo queue, or select a case to inspect its evidence.</p></div>
+    </section>
+  </div>
+  <p role="status" id="notice"></p>
+  <details class="panel library">
+    <summary>Runbook library <span class="muted" id="rb-count"></span></summary>
+    <p class="muted">A ticket is routed when one runbook matches at least two of its signals and clearly leads. Word forms count, so “webhooks” matches “webhook”.</p>
+    <div class="rb-grid" id="rb-grid"></div>
+  </details>
+</main>
+<template id="case-template">
+  <div class="case-head"><div><p class="eyebrow" data-field="id"></p><h2 data-field="title"></h2></div><div class="tags"><span class="badge" data-field="priority"></span><span class="badge" data-field="status"></span></div></div>
+  <blockquote data-field="ticket"></blockquote>
+  <p class="muted" data-field="reason"></p>
+  <div class="guidance" hidden><span class="eyebrow" data-field="runbook"></span><h3>Proposed next step</h3><p data-field="action"></p><h3>How to verify</h3><p data-field="check"></p></div>
+  <div class="draft" hidden><span class="eyebrow">Suggested reply to the customer</span><p data-field="draft"></p><button type="button" class="secondary copy-draft">Copy reply</button></div>
+  <h3>Matched evidence</h3><ul class="evidence"></ul>
+  <form class="review">
+    <label for="review-note">Reviewer note</label>
+    <textarea id="review-note" required maxlength="500" rows="2" placeholder="Record why you approved, escalated or asked for details."></textarea>
+    <div class="actions"><button type="submit" value="approved">Approve recommendation</button><button type="submit" class="secondary" value="info_requested">Request info</button><button type="submit" class="secondary" value="escalated">Escalate case</button></div>
+    <p class="why" hidden></p>
+  </form>
+  <div class="decision" hidden><p data-field="decision"></p><button type="button" class="link reopen">Reopen case</button></div>
+</template>
+</body>
+</html>
