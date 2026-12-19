@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RelayDesk — Support triage</title>
+  <style>
+:root { color-scheme: light; font: 16px/1.55 Inter, "Segoe UI", sans-serif; color: #152b2b; background: #f1f5f2; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px max(24px, calc((100vw - 1180px) / 2)); background: #112e2a; color: white; }
+.brand { display: flex; gap: 12px; align-items: center; font-weight: 750; font-size: 1.25rem; white-space: nowrap; }
+.mark { display: grid; place-items: center; color: #112e2a; background: #bedfa9; height: 34px; width: 34px; border-radius: 9px; }
+.badge { display: inline-block; background: #e7efe2; color: #25513b; border-radius: 999px; padding: 4px 11px; font-size: .79rem; font-weight: 700; white-space: nowrap; }
+.badge.pending { background: #fff3d6; color: #7a5200; }
+.badge.approved { background: #dcefdc; color: #1f5a32; }
+.badge.escalated { background: #fbe3df; color: #8a2a1c; }
+.badge.info_requested { background: #e3ebf7; color: #24446e; }
+.badge.p1 { background: #8a2a1c; color: #fff; } .badge.p2 { background: #f1e2c4; color: #6a4a00; } .badge.p3 { background: #e7efe2; color: #25513b; }
+main { max-width: 1228px; margin: auto; padding: 36px 24px; }
+.intro { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 22px; }
+.intro .actions { margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: -.055em; margin: 0; line-height: 1.1; }
+h2 { letter-spacing: -.035em; line-height: 1.2; margin: 0 0 14px; }
+h3 { font-size: .97rem; margin: 15px 0 4px; }
+p { margin: 8px 0; }
+.intro p, .muted { color: #486158; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+.stat { background: #fff; border: 1px solid #d7e1da; border-radius: 14px; padding: 12px 16px; }
+.stat b { display: block; font-size: 1.7rem; letter-spacing: -.03em; line-height: 1.1; }
+.stat span { font-size: .8rem; color: #486158; }
+.workspace { display: grid; grid-template-columns: minmax(265px, 1fr) minmax(0, 2fr); gap: 20px; align-items: start; }
+.panel { padding: 24px; border: 1px solid #d7e1da; border-radius: 18px; background: #fff; box-shadow: 0 3px 12px #1d3b2610; }
+.detail { min-height: 450px; }
+label { display: block; font-size: .87rem; font-weight: 650; margin: 12px 0 5px; }
+select, textarea, input[type=search] { display: block; width: 100%; padding: 10px; background: #f8faf8; color: inherit; border: 1px solid #b9cbc1; border-radius: 8px; font: inherit; }
+input[type=search] { padding: 7px 10px; font-size: .88rem; margin-bottom: 10px; }
+textarea { resize: vertical; }
+.hint { display: flex; justify-content: space-between; gap: 8px; font-size: .78rem; color: #5d746b; margin-top: 4px; }
+button { cursor: pointer; padding: 9px 13px; border: 1px solid transparent; border-radius: 8px; font: inherit; font-weight: 650; background: #225747; color: white; }
+button:hover { background: #164032; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid #44896b; outline-offset: 2px; }
+form > button, .actions { margin-top: 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.secondary { background: white; color: #234b3d; border-color: #afc6b9; }
+.secondary:hover { background: #eef5ee; }
+.queue { border-top: 1px solid #dce6dd; margin-top: 28px; padding-top: 20px; }
+.queue-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.queue h2 { font-size: 1.1rem; }
+.link { background: none; border: 0; padding: 4px 2px; color: #225747; font-size: .82rem; text-decoration: underline; }
+.link:hover { background: none; color: #0f3326; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.filters button { padding: 5px 10px; font-size: .8rem; background: #f1f6f1; color: #204336; border-color: #d2e0d5; }
+.filters button[aria-pressed="true"] { background: #225747; color: white; border-color: #225747; }
+#cases { display: grid; gap: 7px; color: #486158; }
+#cases button { display: grid; grid-template-columns: auto 1fr auto; align-items: center; text-align: left; gap: 8px; color: #204336; background: #f1f6f1; font-size: .86rem; }
+#cases button[aria-current="true"] { border-color: #54846c; background: #e3efe2; }
+#cases .pr { font-size: .7rem; font-weight: 800; border-radius: 5px; padding: 1px 5px; }
+#cases .pr.p1 { background: #8a2a1c; color: #fff; } #cases .pr.p2 { background: #f1e2c4; color: #6a4a00; } #cases .pr.p3 { background: #dcefdc; color: #1f5a32; }
+#cases small { font-weight: 700; white-space: nowrap; }
+#cases small.pending { color: #7a5200; } #cases small.approved { color: #1f5a32; } #cases small.escalated { color: #8a2a1c; } #cases small.info_requested { color: #24446e; }
+.case-head { display: flex; align-items: flex-start; gap: 10px; justify-content: space-between; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.eyebrow { color: #386652; text-transform: uppercase; font-size: .73rem; font-weight: 750; letter-spacing: .07em; margin: 0 0 5px; }
+blockquote { margin: 4px 0 12px; border-left: 3px solid #a0baa7; padding: 6px 12px; overflow-wrap: anywhere; white-space: pre-wrap; }
+mark { background: #fde9a8; color: inherit; border-radius: 3px; padding: 0 2px; }
+mark.urgent { background: #f6cdc5; }
+.guidance, .decision, .draft { background: #edf5eb; border-radius: 10px; padding: 14px; margin-top: 14px; overflow-wrap: anywhere; }
+.draft { background: #eef3fa; }
+.draft p { white-space: pre-wrap; }
+.guidance h3 { margin-top: 7px; }
+.evidence { list-style: none; padding: 0; margin: 5px 0 14px; font-size: .87rem; color: #486158; }
+.evidence li { border-bottom: 1px solid #e5ede7; padding: 9px 0; }
+.evidence .row { display: flex; justify-content: space-between; gap: 10px; }
+.evidence strong { color: #204336; }
+.meter { height: 6px; background: #e5ede7; border-radius: 99px; margin: 6px 0; overflow: hidden; }
+.meter span { display: block; height: 100%; background: #8fb39d; border-radius: 99px; }
+.evidence li.lead .meter span { background: #225747; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chips span { background: #f1f6f1; border: 1px solid #d2e0d5; border-radius: 6px; padding: 0 6px; font-size: .78rem; }
+.why { font-size: .82rem; color: #6b5a2a; background: #fff8e6; border-radius: 8px; padding: 8px 10px; margin-top: 10px; }
+.library { margin-top: 20px; }
+.library summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+.rb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 14px; }
+.rb { border: 1px solid #dce6dd; border-radius: 12px; padding: 14px; font-size: .88rem; }
+.rb h3 { margin: 2px 0 6px; }
+.rb p { color: #486158; }
+#notice { min-height: 1.5em; }
+[hidden] { display: none !important; }
+@media (max-width: 735px) { .workspace { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } main { padding-top: 24px; } .panel { padding: 17px; } }
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="mark" aria-hidden="true">R</span> RelayDesk</div><span class="badge" id="mode">Local demo</span></header>
+<main>
+  <div class="intro">
+    <div><h1>Support triage</h1><p>Route integration tickets with runbook evidence and a human decision. <span id="storage-note">Cases are saved in a local SQLite database.</span></p></div>
+    <div class="actions"><button type="button" class="secondary" id="seed">Load demo queue</button><button type="button" class="secondary" id="reset" hidden>Reset demo</button></div>
+  </div>
+  <div class="stats" aria-live="polite">
+    <div class="stat"><b id="s-open">0</b><span>Open cases</span></div>
+    <div class="stat"><b id="s-p1">0</b><span>Open P1 (urgent)</span></div>
+    <div class="stat"><b id="s-routed">–</b><span>Routed to a runbook</span></div>
+    <div class="stat"><b id="s-done">0</b><span>Decided</span></div>
+  </div>
+  <div class="workspace">
+    <aside class="panel">
+      <h2>New ticket</h2>
+      <form id="intake">
+        <label for="sample">Try a synthetic case</label>
+        <select id="sample">
+          <option value="">Choose an example</option>
+          <option value="duplicate">Duplicate webhook</option>
+          <option value="quota">API throttling</option>
+          <option value="outage">Production outage (urgent)</option>
+          <option value="unclear">Missing diagnostic details</option>
+          <option value="mixed">Conflicting signals</option>
+        </select>
+        <label for="ticket">Ticket details</label>
+        <textarea id="ticket" minlength="10" maxlength="2400" rows="7" placeholder="What happened? Include status codes or affected systems." required aria-describedby="ticket-hint"></textarea>
+        <div class="hint" id="ticket-hint"><span>Ctrl + Enter to analyze</span><span id="count">0 / 2,400</span></div>
+        <label id="model-option" hidden><input type="checkbox" id="model"> Send this ticket to OpenAI for routing</label>
+        <button type="submit">Analyze ticket</button>
+      </form>
+      <section class="queue">
+        <div class="queue-head"><h2>Cases</h2><button type="button" class="link" id="export">Copy decision log</button></div>
+        <div class="filters" role="group" aria-label="Filter cases by status"></div>
+        <input type="search" id="search" placeholder="Search tickets" aria-label="Search tickets">
+        <div id="cases"></div>
+      </section>
+    </aside>
+    <section class="panel detail" aria-label="Case review">
+      <div id="detail"><h2>Case review</h2><p>Analyze a ticket, load the demo queue, or select a case to inspect its evidence.</p></div>
+    </section>
+  </div>
+  <p role="status" id="notice"></p>
+  <details class="panel library">
+    <summary>Runbook library <span class="muted" id="rb-count"></span></summary>
+    <p class="muted">A ticket is routed when one runbook matches at least two of its signals and clearly leads. Word forms count, so “webhooks” matches “webhook”.</p>
+    <div class="rb-grid" id="rb-grid"></div>
+  </details>
+</main>
+<template id="case-template">
+  <div class="case-head"><div><p class="eyebrow" data-field="id"></p><h2 data-field="title"></h2></div><div class="tags"><span class="badge" data-field="priority"></span><span class="badge" data-field="status"></span></div></div>
+  <blockquote data-field="ticket"></blockquote>
+  <p class="muted" data-field="reason"></p>
+  <div class="guidance" hidden><span class="eyebrow" data-field="runbook"></span><h3>Proposed next step</h3><p data-field="action"></p><h3>How to verify</h3><p data-field="check"></p></div>
+  <div class="draft" hidden><span class="eyebrow">Suggested reply to the customer</span><p data-field="draft"></p><button type="button" class="secondary copy-draft">Copy reply</button></div>
+  <h3>Matched evidence</h3><ul class="evidence"></ul>
+  <form class="review">
+    <label for="review-note">Reviewer note</label>
+    <textarea id="review-note" required maxlength="500" rows="2" placeholder="Record why you approved, escalated or asked for details."></textarea>
+    <div class="actions"><button type="submit" value="approved">Approve recommendation</button><button type="submit" class="secondary" value="info_requested">Request info</button><button type="submit" class="secondary" value="escalated">Escalate case</button></div>
+    <p class="why" hidden></p>
+  </form>
+  <div class="decision" hidden><p data-field="decision"></p><button type="button" class="link reopen">Reopen case</button></div>
+</template>
+<script>
+window.RELAYDESK_RUNBOOKS = [{"id": "RB-101", "title": "Expired CRM credentials", "owner": "Integrations", "signals": ["oauth", "invalid_grant", "token", "reauthorize", "credentials", "salesforce", "hubspot", "401", "revoked"], "action": "Confirm the connector authorization status. Ask an authorized workspace admin to reconnect the CRM, then verify the next scheduled sync.", "check": "Confirm a successful sync and compare the last synced record timestamp."}, {"id": "RB-102", "title": "Webhook duplicate delivery", "owner": "Developer Platform", "signals": ["webhook", "duplicate", "event", "twice", "idempotency", "replayed", "redelivery", "double", "deduplication"], "action": "Compare delivery IDs and event IDs. If the same event arrived more than once, check whether the consumer deduplicates by event ID before side effects.", "check": "Verify a repeated test event creates exactly one downstream record."}, {"id": "RB-103", "title": "Import schema mismatch", "owner": "Data Operations", "signals": ["csv", "header", "column", "import", "schema", "spreadsheet", "mapping", "upload", "field"], "action": "Compare the file headers with the import template and check required field mappings. Have the customer validate a small corrected sample before retrying the full file.", "check": "Confirm sample records were accepted and rejected-row counts match expectations."}, {"id": "RB-104", "title": "Queue backlog", "owner": "Platform Operations", "signals": ["queue", "backlog", "lag", "worker", "pending", "consumer", "stalled", "depth", "delayed"], "action": "Check oldest job age, enqueue rate, and processing rate. Escalate to Platform Operations if job age increases across consecutive samples.", "check": "Verify oldest job age and backlog shrink while completion rate stays stable."}, {"id": "RB-105", "title": "Workspace access failure", "owner": "Identity Support", "signals": ["sso", "saml", "login", "sign-in", "identity", "redirect", "assertion", "access", "issuer"], "action": "Compare the configured identity provider and issuer with the workspace settings. Ask an identity administrator to review a fresh sign-in attempt.", "check": "Confirm an affected user can sign in through the configured identity provider."}, {"id": "RB-106", "title": "API quota exceeded", "owner": "API Support", "signals": ["429", "quota", "throttled", "retry-after", "burst", "limit", "rate", "requests", "backoff"], "action": "Inspect response status and rate-limit headers. Verify that the client honors Retry-After and reduces request bursts before retrying.", "check": "Confirm the request rate stabilizes and 429 responses fall."}];
+</script>
+<script>
+// Browser-only RelayDesk for the static demo (GitHub Pages). It mirrors triage.py and the
+// /api routes of app.py, keeping cases in this browser's localStorage. build_demo.py inlines
+// it with runbooks.json; test_relaydesk.py checks it agrees with triage.py on every eval case.
+(function (root) {
+  const RUNBOOKS = root.RELAYDESK_RUNBOOKS;
+  const TOKEN = /[a-z0-9]+(?:[-_][a-z0-9]+)*/g;
+  const URGENT = ["outage", "down", "urgent", "critical", "emergency", "production", "sev1", "revenue", "everyone"];
+  const MINOR = ["question", "wondering", "cosmetic", "minor", "typo", "feature", "suggestion"];
+  const WIDE_IMPACT = /\ball (customers|users|accounts)\b/;
+  const DECISIONS = ["approved", "escalated", "info_requested"];
+
+  function stem(word) {
+    if (/^\d+s?$/.test(word)) return word.replace(/s+$/, "");
+    for (const suffix of ["ing", "ed", "es", "s"]) {
+      if (word.endsWith(suffix) && word.length - suffix.length >= 3) { word = word.slice(0, -suffix.length); break; }
+    }
+    if (word.length > 3 && word.endsWith("e")) word = word.slice(0, -1);
+    return word;
+  }
+  const words = text => new Set((text.toLowerCase().match(TOKEN) || []).map(stem));
+  const byId = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+  function candidates(ticket) {
+    const found = words(ticket);
+    return RUNBOOKS.map(row => ({...row, matches: row.signals.filter(s => found.has(stem(s))).sort(byId)}))
+      .filter(row => row.matches.length)
+      .sort((a, b) => b.matches.length - a.matches.length || byId(a.id, b.id));
+  }
+
+  function priority(ticket) {
+    const lower = ticket.toLowerCase(), found = words(lower);
+    const hits = URGENT.filter(word => found.has(stem(word)));
+    const wide = lower.match(WIDE_IMPACT);
+    if (wide) hits.push(wide[0]);
+    if (hits.length) return {level: "P1", words: hits};
+    const low = MINOR.filter(word => found.has(stem(word)));
+    return low.length ? {level: "P3", words: low} : {level: "P2", words: []};
+  }
+
+  function draftReply(level, tied) {
+    if (tied.length) return "Thanks for the details. Your report points to more than one possible cause: " +
+      tied.map(row => row.title + " (" + row.matches.join(", ") + ")").join(" and ") +
+      ". Which of these started first, and when (with time zone)? Any error codes or request IDs will help us route this to the right team.";
+    if (level === "P3") return "Thanks for flagging this! Could you send a screenshot or the exact text you noticed, and the page where you saw it? We'll pass it to the right team.";
+    return "Thanks for reaching out. To investigate, could you share the exact error message or status code, when the problem started (with time zone), which integration or system is affected, and how many users or records are involved?";
+  }
+
+  function triage(ticket) {
+    const ranked = candidates(ticket);
+    const eligible = ranked.slice(0, 3).filter(row => row.matches.length >= 2);
+    let selected = null, tied = [];
+    let reason = "Fewer than two distinct signals matched any runbook.";
+    if (eligible.length) {
+      selected = eligible[0];
+      if (eligible.length > 1 && eligible[0].matches.length === eligible[1].matches.length) {
+        tied = eligible.filter(row => row.matches.length === eligible[0].matches.length);
+        selected = null;
+        reason = "Multiple runbooks matched equally. Ask for clarification.";
+      } else {
+        const margin = selected.matches.length - (ranked.length > 1 ? ranked[1].matches.length : 0);
+        reason = "The leading runbook matched " + selected.matches.length + " signals, " + margin + " more than the next best.";
+      }
+    }
+    let confidence = null;
+    if (selected) {
+      const others = ranked.filter(row => row.id !== selected.id).map(row => row.matches.length);
+      const margin = selected.matches.length - Math.max(0, ...others);
+      confidence = selected.matches.length >= 3 && margin >= 2 ? "Strong match" : "Moderate match";
+    }
+    const level = priority(ticket);
+    return {
+      runbook: selected, reason, mode: "Offline demo",
+      evidence: ranked.slice(0, 3).map(row => ({id: row.id, title: row.title, owner: row.owner, total: row.signals.length, matches: row.matches})),
+      tied: tied.map(row => row.owner), confidence, priority: level,
+      draft: selected ? null : draftReply(level.level, tied),
+    };
+  }
+
+  root.RelayDeskCore = {stem, candidates, priority, triage};
+  if (typeof localStorage === "undefined") return;   // Node (parity test): logic only
+
+  // ---- the /api routes of app.py, stored in this browser ----
+  const STORE = "relaydesk.offline.v1";
+  let rows = [];
+  try { rows = JSON.parse(localStorage.getItem(STORE)) || []; } catch { rows = []; }
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(rows)); } catch { /* memory only */ } };
+  const now = () => new Date().toISOString();
+  const reply = (status, body) => ({ok: status < 400, status, json: async () => body});
+
+  root.RelayDeskOffline = {
+    reset() { rows = []; save(); },
+    async fetch(path, options) {
+      const data = options ? JSON.parse(options.body) : {};
+      if (path === "/api/health") return reply(200, {status: "ok", model_enabled: false, offline: true});
+      if (path === "/api/runbooks") return reply(200, RUNBOOKS);
+      if (path === "/api/cases" && !options) return reply(200, rows.slice(0, 200));
+      if (path === "/api/cases") {
+        const ticket = typeof data.ticket === "string" ? data.ticket.trim() : "";
+        if (ticket.length < 10 || ticket.length > 2400) return reply(400, {error: "Enter 10 to 2,400 characters."});
+        const id = rows.reduce((max, row) => Math.max(max, row.id), 0) + 1;
+        rows.unshift({id, ticket, result: triage(ticket), status: "pending", note: "", created: now(), reviewed: null});
+        save();
+        return reply(201, {id});
+      }
+      if (path === "/api/review") {
+        const row = rows.find(item => item.id === data.id);
+        if (!DECISIONS.includes(data.decision) || typeof data.note !== "string" || !data.note.trim())
+          return reply(400, {error: "Enter a valid decision and reviewer note."});
+        if (!row || row.status !== "pending" || (data.decision === "approved" && !row.result.runbook))
+          return reply(409, {error: "Case unavailable or decision is invalid for its state."});
+        Object.assign(row, {status: data.decision, note: data.note.trim(), reviewed: now()});
+        save();
+        return reply(200, {status: row.status});
+      }
+      if (path === "/api/reopen") {
+        const row = rows.find(item => item.id === data.id);
+        if (!row || row.status === "pending") return reply(409, {error: "Only decided cases can be reopened."});
+        Object.assign(row, {status: "pending", note: "", reviewed: null});
+        save();
+        return reply(200, {status: "pending"});
+      }
+      return reply(404, {error: "Route not found."});
+    },
+  };
+})(globalThis);
+
+</script>
+<script>
+// RelayDesk reviewer UI. Talks to app.py, or to static/offline.js in the browser-only demo.
+const offline = window.RelayDeskOffline;
+const LABEL = {pending: "Pending", approved: "Approved", escalated: "Escalated", info_requested: "Info requested"};
+const RANK = {P1: 0, P2: 1, P3: 2};
+const TOKEN = /[a-z0-9]+(?:[-_][a-z0-9]+)*/g;
+const samples = {
+  duplicate: "The customer received the same webhook event twice. Delivery logs show a redelivery and the integration created a duplicate order.",
+  quota: "The partner API returns 429 during request bursts. The client ignores Retry-After and continues sending requests without backoff.",
+  outage: "URGENT: SSO login is down in production for all users. The SAML assertion fails with an issuer mismatch after this morning's identity change.",
+  unclear: "The customer says reporting looks wrong this morning. We do not have a timestamp, screenshot, or reproduction steps.",
+  mixed: "A webhook event arrived twice. The connector also shows OAuth token credentials errors."
+};
+const seedTickets = [
+  samples.duplicate, samples.quota, samples.outage, samples.unclear, samples.mixed,
+  "Our CSV import keeps failing: the column headers don't match the field mapping in the upload template.",
+  "Jobs are stuck pending. The worker queue backlog keeps growing and consumer lag is over 40 minutes.",
+  "Salesforce sync stopped with invalid_grant. Looks like the OAuth token was revoked when an admin left.",
+  "Quick question: is there a typo on the billing settings page? Minor, not blocking anything."
+];
+const find = (selector) => document.querySelector(selector);
+const notice = find("#notice");
+const ticketBox = find("#ticket");
+let activeId;
+let filter = "all";
+let query = "";
+let lastRows = [];
+
+// Display-only copy of triage.stem, used to highlight matched words in the ticket.
+function stem(word) {
+  if (/^\d+s?$/.test(word)) return word.replace(/s+$/, "");
+  for (const suffix of ["ing", "ed", "es", "s"]) {
+    if (word.endsWith(suffix) && word.length - suffix.length >= 3) { word = word.slice(0, -suffix.length); break; }
+  }
+  if (word.length > 3 && word.endsWith("e")) word = word.slice(0, -1);
+  return word;
+}
+// SQLite stores UTC as "YYYY-MM-DD HH:MM:SS"; the offline demo stores ISO strings.
+function when(value) {
+  if (!value) return "";
+  const date = new Date(value.includes("T") ? value : value.replace(" ", "T") + "Z");
+  return isNaN(date) ? value : date.toLocaleString([], {dateStyle: "medium", timeStyle: "short"});
+}
+const priorityOf = row => row.result.priority || {level: "P2", words: []};
+
+async function api(path, data) {
+  const send = offline ? offline.fetch : fetch;
+  const response = await send(path, data === undefined ? undefined : {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(data)
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error);
+  return result;
+}
+
+// Matched runbook words are highlighted yellow, urgency words red.
+function highlight(target, text, signals, urgent) {
+  const wanted = new Set(signals.map(stem)), hot = new Set(urgent.map(stem));
+  let last = 0;
+  for (const m of text.toLowerCase().matchAll(TOKEN)) {
+    const s = stem(m[0]);
+    if (!wanted.has(s) && !hot.has(s)) continue;
+    target.append(document.createTextNode(text.slice(last, m.index)));
+    const mark = document.createElement("mark");
+    if (!wanted.has(s)) mark.className = "urgent";
+    mark.textContent = text.slice(m.index, m.index + m[0].length);
+    target.append(mark);
+    last = m.index + m[0].length;
+  }
+  target.append(document.createTextNode(text.slice(last)));
+}
+
+async function copy(text, what) {
+  try { await navigator.clipboard.writeText(text); notice.textContent = what + " copied to the clipboard."; }
+  catch { notice.textContent = "Copy was blocked by the browser."; }
+}
+
+function chipList(words) {
+  const chips = document.createElement("div");
+  chips.className = "chips";
+  for (const word of words) {
+    const chip = document.createElement("span");
+    chip.textContent = word;
+    chips.append(chip);
+  }
+  return chips;
+}
+
+function render(row) {
+  activeId = row.id;
+  const detail = find("#detail");
+  detail.replaceChildren(find("#case-template").content.cloneNode(true));
+  const field = name => detail.querySelector('[data-field="' + name + '"]');
+  const set = (name, value) => { field(name).textContent = value; };
+  const { runbook, reason, mode, evidence, confidence, draft } = row.result;
+  const tied = row.result.tied || [];
+  const priority = priorityOf(row);
+  set("id", "Case #" + row.id + " / " + mode + " / " + when(row.created));
+  set("title", runbook ? runbook.title : "Needs human triage");
+  set("status", LABEL[row.status] || row.status);
+  field("status").classList.add(row.status);
+  set("priority", priority.level + (priority.words.length ? " · " + priority.words.join(", ") : ""));
+  field("priority").classList.add(priority.level.toLowerCase());
+  highlight(field("ticket"), row.ticket, evidence.flatMap(item => item.matches), priority.level === "P1" ? priority.words : []);
+  set("reason", reason);
+  if (runbook) {
+    detail.querySelector(".guidance").hidden = false;
+    set("runbook", runbook.id + " / " + runbook.owner + (confidence ? " / " + confidence : ""));
+    set("action", runbook.action);
+    set("check", runbook.check);
+  }
+  if (draft) {
+    detail.querySelector(".draft").hidden = false;
+    set("draft", draft);
+    detail.querySelector(".copy-draft").addEventListener("click", () => copy(draft, "Reply"));
+  }
+  const list = detail.querySelector(".evidence");
+  for (const item of evidence) {
+    const entry = document.createElement("li");
+    if (runbook && item.id === runbook.id) entry.className = "lead";
+    const head = document.createElement("div");
+    head.className = "row";
+    const source = document.createElement("strong");
+    source.textContent = item.id + " · " + item.title;
+    head.append(source);
+    if (item.total) {
+      const score = document.createElement("span");
+      score.textContent = item.matches.length + " of " + item.total + " signals";
+      head.append(score);
+    }
+    const meter = document.createElement("div");
+    meter.className = "meter";
+    const fill = document.createElement("span");
+    fill.style.width = Math.round(100 * item.matches.length / (item.total || 9)) + "%";
+    meter.append(fill);
+    entry.append(head, meter, chipList(item.matches));
+    list.append(entry);
+  }
+  if (!evidence.length) {
+    const entry = document.createElement("li");
+    entry.textContent = "No matching runbook signals.";
+    list.append(entry);
+  }
+  const review = detail.querySelector(".review");
+  review.hidden = row.status !== "pending";
+  review.querySelector('[value="approved"]').disabled = !runbook;
+  const owners = runbook ? [runbook.owner] : tied;
+  if (owners.length) review.querySelector('[value="escalated"]').textContent = "Escalate to " + owners.join(" / ");
+  if (!runbook) {
+    const why = review.querySelector(".why");
+    why.hidden = false;
+    why.textContent = (tied.length
+      ? "Approve is off because two runbooks matched equally."
+      : "Approve is off because no runbook matched at least two signals.") +
+      " Send the suggested reply with Request info, or escalate.";
+  }
+  if (row.status !== "pending") {
+    const box = detail.querySelector(".decision");
+    box.hidden = false;
+    set("decision", (LABEL[row.status] || row.status) + " · " + row.note + " (" + when(row.reviewed) + ")");
+    box.querySelector(".reopen").addEventListener("click", async () => {
+      try { await api("/api/reopen", {id: row.id}); notice.textContent = "Case #" + row.id + " reopened."; await refresh(row.id); }
+      catch (error) { notice.textContent = error.message; }
+    });
+  }
+  const note = review.querySelector("#review-note");
+  note.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key === "Enter") review.querySelector("button:not(:disabled)").click();
+  });
+  review.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = event.submitter;
+    button.disabled = true;
+    try {
+      await api("/api/review", {id: row.id, decision: button.value, note: note.value});
+      notice.textContent = "Decision recorded for case #" + row.id + ".";
+      await refresh(row.id);
+    } catch (error) {
+      notice.textContent = error.message;
+      button.disabled = false;
+    }
+  });
+}
+
+function renderStats(rows) {
+  const open = rows.filter(row => row.status === "pending");
+  find("#s-open").textContent = open.length;
+  find("#s-p1").textContent = open.filter(row => priorityOf(row).level === "P1").length;
+  find("#s-routed").textContent = rows.length ? Math.round(100 * rows.filter(row => row.result.runbook).length / rows.length) + "%" : "–";
+  find("#s-done").textContent = rows.length - open.length;
+}
+
+function renderFilters(rows) {
+  const box = find(".filters");
+  box.replaceChildren();
+  for (const name of ["all", "pending", "approved", "info_requested", "escalated"]) {
+    const count = name === "all" ? rows.length : rows.filter(row => row.status === name).length;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = (name === "all" ? "All" : LABEL[name]) + " " + count;
+    button.setAttribute("aria-pressed", String(filter === name));
+    button.addEventListener("click", () => { filter = name; refresh(); });
+    box.append(button);
+  }
+}
+
+async function refresh(selectedId = activeId) {
+  const rows = lastRows = await api("/api/cases");
+  renderStats(rows);
+  renderFilters(rows);
+  const queue = find("#cases");
+  queue.replaceChildren();
+  // Open cases first, most urgent first, then newest.
+  const shown = rows.filter(row => (filter === "all" || row.status === filter) &&
+      (!query || row.ticket.toLowerCase().includes(query) || "#" + row.id === query))
+    .sort((a, b) => (a.status !== "pending") - (b.status !== "pending") ||
+      RANK[priorityOf(a).level] - RANK[priorityOf(b).level] || b.id - a.id);
+  if (!rows.length) queue.textContent = "No tickets yet. Analyze one, or load the demo queue.";
+  else if (!shown.length) queue.textContent = "No matching cases.";
+  for (const row of shown) {
+    const button = document.createElement("button");
+    const pr = document.createElement("span");
+    pr.className = "pr " + priorityOf(row).level.toLowerCase();
+    pr.textContent = priorityOf(row).level;
+    const label = document.createElement("span");
+    label.textContent = "#" + row.id + " " + (row.result.runbook?.title || "Needs human triage");
+    const status = document.createElement("small");
+    status.textContent = LABEL[row.status] || row.status;
+    status.className = row.status;
+    button.append(pr, label, status);
+    button.setAttribute("aria-current", String(row.id === selectedId));
+    button.addEventListener("click", () => {
+      queue.querySelectorAll("button").forEach((item) => item.setAttribute("aria-current", String(item === button)));
+      render(row);
+    });
+    queue.append(button);
+  }
+  const selected = rows.find((row) => row.id === selectedId);
+  if (selected) render(selected);
+  else if (!rows.length) {
+    const detail = find("#detail");
+    detail.replaceChildren();
+    const title = document.createElement("h2");
+    title.textContent = "Case review";
+    const text = document.createElement("p");
+    text.textContent = "Analyze a ticket, load the demo queue, or select a case to inspect its evidence.";
+    detail.append(title, text);
+  }
+}
+
+async function renderLibrary() {
+  const runbooks = await api("/api/runbooks");
+  find("#rb-count").textContent = "(" + runbooks.length + ")";
+  const grid = find("#rb-grid");
+  for (const rb of runbooks) {
+    const card = document.createElement("div");
+    card.className = "rb";
+    const eyebrow = document.createElement("p");
+    eyebrow.className = "eyebrow";
+    eyebrow.textContent = rb.id + " / " + rb.owner;
+    const title = document.createElement("h3");
+    title.textContent = rb.title;
+    const action = document.createElement("p");
+    action.textContent = rb.action;
+    card.append(eyebrow, title, action, chipList(rb.signals));
+    grid.append(card);
+  }
+}
+
+function updateCount() {
+  find("#count").textContent = ticketBox.value.length.toLocaleString() + " / 2,400";
+}
+find("#sample").addEventListener("change", (event) => {
+  if (event.target.value) ticketBox.value = samples[event.target.value];
+  updateCount();
+});
+ticketBox.addEventListener("input", updateCount);
+ticketBox.addEventListener("keydown", (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") find("#intake").requestSubmit();
+});
+find("#search").addEventListener("input", (event) => { query = event.target.value.trim().toLowerCase(); refresh(); });
+
+find("#intake").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = event.target.querySelector('button[type="submit"]');
+  button.disabled = true;
+  notice.textContent = "Analyzing ticket…";
+  try {
+    const row = await api("/api/cases", {ticket: ticketBox.value, use_model: find("#model").checked});
+    filter = "all";
+    await refresh(row.id);
+    event.target.reset();
+    updateCount();
+    notice.textContent = "Case #" + row.id + " is ready for review.";
+  } catch (error) {
+    notice.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+find("#seed").addEventListener("click", async () => {
+  let last;
+  try {
+    for (const ticket of seedTickets) last = await api("/api/cases", {ticket, use_model: false});
+    filter = "all";
+    await refresh(last.id);
+    notice.textContent = "Loaded " + seedTickets.length + " synthetic tickets.";
+  } catch (error) {
+    notice.textContent = error.message;
+  }
+});
+
+// Reset only exists in the offline demo; the server keeps its SQLite history.
+const resetButton = find("#reset");
+let resetArmed = false;
+resetButton.addEventListener("click", async () => {
+  if (!resetArmed) {   // two-step reset instead of confirm(), which some frames block
+    resetArmed = true;
+    resetButton.textContent = "Click again to clear all cases";
+    setTimeout(() => { resetArmed = false; resetButton.textContent = "Reset demo"; }, 4000);
+    return;
+  }
+  resetArmed = false;
+  resetButton.textContent = "Reset demo";
+  offline.reset();
+  activeId = undefined;
+  filter = "all";
+  await refresh();
+  notice.textContent = "Demo cleared.";
+});
+
+// Copy every case and decision as JSON, for an audit trail or a hand-off.
+find("#export").addEventListener("click", () => {
+  const log = lastRows.map(row => ({
+    case: row.id, created: row.created, priority: priorityOf(row).level, status: row.status,
+    runbook: row.result.runbook?.id || null, confidence: row.result.confidence || null, reason: row.result.reason,
+    note: row.note || null, reviewed: row.reviewed || null, ticket: row.ticket
+  }));
+  copy(JSON.stringify(log, null, 2), log.length + " case" + (log.length === 1 ? "" : "s"));
+});
+
+if (offline) {
+  resetButton.hidden = false;
+  find("#mode").textContent = "Offline demo";
+  find("#storage-note").textContent = "This demo runs in your browser and saves cases here until you reset it.";
+}
+Promise.all([refresh(), renderLibrary(), api("/api/health").then((health) => {
+  find("#model-option").hidden = !health.model_enabled;
+  if (health.model_enabled) find("#mode").textContent = "Model available";
+})]).catch((error) => { notice.textContent = error.message; });
+
+</script>
+</body>
+</html>
