@@ -1,0 +1,244 @@
+{
+  "cases": 24,
+  "threshold": 0.6,
+  "fine_tuned_distilbert": {
+    "correct": 21,
+    "false_routes": 1,
+    "missed_routes": 2
+  },
+  "keyword_router": {
+    "correct": 21,
+    "false_routes": 0,
+    "missed_routes": 3
+  },
+  "latency_ms_per_ticket_cpu": {
+    "median": 24.8,
+    "p95": 29.7
+  },
+  "threshold_sweep": {
+    "0.4": {
+      "correct": 22,
+      "false_routes": 1,
+      "missed_routes": 1
+    },
+    "0.5": {
+      "correct": 21,
+      "false_routes": 1,
+      "missed_routes": 2
+    },
+    "0.6": {
+      "correct": 21,
+      "false_routes": 1,
+      "missed_routes": 2
+    },
+    "0.7": {
+      "correct": 22,
+      "false_routes": 0,
+      "missed_routes": 2
+    },
+    "0.8": {
+      "correct": 20,
+      "false_routes": 0,
+      "missed_routes": 4
+    },
+    "0.9": {
+      "correct": 12,
+      "false_routes": 0,
+      "missed_routes": 12
+    }
+  },
+  "details": [
+    {
+      "ticket": "Salesforce sync returns 401 after the admin revoked the token.",
+      "expected": "RB-101",
+      "model": "RB-101",
+      "model_label": "RB-101",
+      "confidence": 0.942,
+      "keyword": "RB-101"
+    },
+    {
+      "ticket": "The HubSpot oauth flow shows invalid_grant after a password reset.",
+      "expected": "RB-101",
+      "model": "RB-101",
+      "model_label": "RB-101",
+      "confidence": 0.846,
+      "keyword": "RB-101"
+    },
+    {
+      "ticket": "The CRM disconnected when the account owner left the company.",
+      "expected": "RB-101",
+      "model": null,
+      "model_label": "RB-101",
+      "confidence": 0.414,
+      "keyword": null
+    },
+    {
+      "ticket": "Two purchase records were written after webhook redelivery for one event.",
+      "expected": "RB-102",
+      "model": "RB-102",
+      "model_label": "RB-102",
+      "confidence": 0.911,
+      "keyword": "RB-102"
+    },
+    {
+      "ticket": "The customer says the integration processes the same payload twice. Both copies share a delivery identifier.",
+      "expected": "RB-102",
+      "model": null,
+      "model_label": "ABSTAIN",
+      "confidence": 0.794,
+      "keyword": null
+    },
+    {
+      "ticket": "One order created a duplicate when the event was replayed.",
+      "expected": "RB-102",
+      "model": "RB-102",
+      "model_label": "RB-102",
+      "confidence": 0.891,
+      "keyword": "RB-102"
+    },
+    {
+      "ticket": "The spreadsheet upload rejects one required column during import.",
+      "expected": "RB-103",
+      "model": "RB-103",
+      "model_label": "RB-103",
+      "confidence": 0.895,
+      "keyword": "RB-103"
+    },
+    {
+      "ticket": "The CSV was accepted last week. Now the new header fails validation.",
+      "expected": "RB-103",
+      "model": "RB-103",
+      "model_label": "RB-103",
+      "confidence": 0.706,
+      "keyword": "RB-103"
+    },
+    {
+      "ticket": "Bulk import rejects the mapping for a renamed field.",
+      "expected": "RB-103",
+      "model": "RB-103",
+      "model_label": "RB-103",
+      "confidence": 0.898,
+      "keyword": "RB-103"
+    },
+    {
+      "ticket": "The oldest pending job is 44 minutes old and queue depth keeps increasing.",
+      "expected": "RB-104",
+      "model": "RB-104",
+      "model_label": "RB-104",
+      "confidence": 0.945,
+      "keyword": "RB-104"
+    },
+    {
+      "ticket": "A worker is stalled and the backlog has tripled since noon.",
+      "expected": "RB-104",
+      "model": "RB-104",
+      "model_label": "RB-104",
+      "confidence": 0.938,
+      "keyword": "RB-104"
+    },
+    {
+      "ticket": "Jobs sit untouched for an hour while new work keeps arriving.",
+      "expected": "RB-104",
+      "model": "RB-104",
+      "model_label": "RB-104",
+      "confidence": 0.924,
+      "keyword": null
+    },
+    {
+      "ticket": "The SAML assertion is rejected because the issuer changed.",
+      "expected": "RB-105",
+      "model": "RB-105",
+      "model_label": "RB-105",
+      "confidence": 0.82,
+      "keyword": "RB-105"
+    },
+    {
+      "ticket": "Users hit a login redirect loop when using their SSO provider.",
+      "expected": "RB-105",
+      "model": "RB-105",
+      "model_label": "RB-105",
+      "confidence": 0.872,
+      "keyword": "RB-105"
+    },
+    {
+      "ticket": "The workspace sign-in fails after the identity provider changed.",
+      "expected": "RB-105",
+      "model": "RB-105",
+      "model_label": "RB-105",
+      "confidence": 0.909,
+      "keyword": "RB-105"
+    },
+    {
+      "ticket": "The partner sees 429 and a Retry-After header during every burst.",
+      "expected": "RB-106",
+      "model": "RB-106",
+      "model_label": "RB-106",
+      "confidence": 0.778,
+      "keyword": "RB-106"
+    },
+    {
+      "ticket": "Bulk API requests are throttled after exceeding the account quota.",
+      "expected": "RB-106",
+      "model": "RB-106",
+      "model_label": "RB-106",
+      "confidence": 0.881,
+      "keyword": "RB-106"
+    },
+    {
+      "ticket": "Our retry loop keeps hitting the rate limit because there is no backoff.",
+      "expected": "RB-106",
+      "model": "RB-106",
+      "model_label": "RB-106",
+      "confidence": 0.858,
+      "keyword": "RB-106"
+    },
+    {
+      "ticket": "The customer says the reporting page looks wrong this morning.",
+      "expected": null,
+      "model": null,
+      "model_label": "ABSTAIN",
+      "confidence": 0.591,
+      "keyword": null
+    },
+    {
+      "ticket": "The customer mentioned a token but attached no other details.",
+      "expected": null,
+      "model": null,
+      "model_label": "ABSTAIN",
+      "confidence": 0.558,
+      "keyword": null
+    },
+    {
+      "ticket": "A webhook event arrived twice. The connector also shows oauth token credentials errors.",
+      "expected": null,
+      "model": "RB-101",
+      "model_label": "RB-101",
+      "confidence": 0.654,
+      "keyword": null
+    },
+    {
+      "ticket": "A pending invoice needs someone from finance to look at it.",
+      "expected": null,
+      "model": null,
+      "model_label": "ABSTAIN",
+      "confidence": 0.716,
+      "keyword": null
+    },
+    {
+      "ticket": "There is a login issue, but the customer has not shared an error message.",
+      "expected": null,
+      "model": null,
+      "model_label": "ABSTAIN",
+      "confidence": 0.494,
+      "keyword": null
+    },
+    {
+      "ticket": "Please update the support portal colors to match our logo.",
+      "expected": null,
+      "model": null,
+      "model_label": "ABSTAIN",
+      "confidence": 0.449,
+      "keyword": null
+    }
+  ]
+}
